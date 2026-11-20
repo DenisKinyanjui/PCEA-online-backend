@@ -246,6 +246,19 @@ async function transcribeMedia(buffer, originalFileName, mimeType) {
 
   const transcript = data?.choices?.[0]?.message?.content;
   if (!transcript || typeof transcript !== 'string' || !transcript.trim()) {
+    const firstChoice = Array.isArray(data?.choices) ? data.choices[0] : undefined;
+    const message = firstChoice?.message;
+    const content = message?.content;
+    console.warn('[MiMo] ASR response did not contain transcript text', {
+      responseKeys: data && typeof data === 'object' ? Object.keys(data) : [],
+      choicesType: Array.isArray(data?.choices) ? 'array' : typeof data?.choices,
+      choicesCount: Array.isArray(data?.choices) ? data.choices.length : null,
+      firstChoiceKeys: firstChoice && typeof firstChoice === 'object' ? Object.keys(firstChoice) : [],
+      messageKeys: message && typeof message === 'object' ? Object.keys(message) : [],
+      contentType: Array.isArray(content) ? 'array' : typeof content,
+      contentLength: typeof content === 'string' || Array.isArray(content) ? content.length : null,
+      finishReason: firstChoice?.finish_reason ?? null,
+    });
     throw new MimoApiError('MiMo ASR returned an empty or unexpected response');
   }
   return transcript.trim();
