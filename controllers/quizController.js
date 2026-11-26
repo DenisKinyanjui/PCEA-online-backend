@@ -98,11 +98,13 @@ const getQuestions = async (req, res, next) => {
 
 const getPreviewQuestions = async (req, res, next) => {
   try {
-    const questions = await QuizQuestion.find({ archivedAt: null, publishAt: { $lte: new Date() } })
-      .select('_id prompt category difficulty options scriptureReference')
-      .sort({ publishAt: -1, _id: 1 })
-      .limit(40)
-      .lean();
+    const questions = await QuizQuestion.aggregate([
+      { $match: { archivedAt: null, publishAt: { $lte: new Date() } } },
+      { $sort: { publishAt: -1, _id: 1 } },
+      { $limit: 40 },
+      { $sample: { size: 1 } },
+      { $project: { _id: 1, prompt: 1, category: 1, difficulty: 1, options: 1, scriptureReference: 1 } },
+    ]);
     res.json({ success: true, data: questions });
   } catch (error) { next(error); }
 };
