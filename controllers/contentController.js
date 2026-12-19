@@ -101,6 +101,7 @@ const updateAboutContent = async (req, res, next) => {
         typeof section.title !== 'string' ||
         section.title.trim().length === 0 ||
         section.title.length > 120 ||
+        (section.role !== undefined && !['standard', 'giving'].includes(section.role)) ||
         typeof (section.body ?? '') !== 'string' ||
         (section.body ?? '').length > 5000 ||
         typeof (section.closing ?? '') !== 'string' ||
@@ -111,11 +112,20 @@ const updateAboutContent = async (req, res, next) => {
       ) {
         return res.status(400).json({ success: false, message: 'One or more About page sections are invalid' });
       }
+      const legacyGivingTitle = ['give', 'our give'].includes(section.title.trim().toLowerCase());
       sections.push({
         title: section.title.trim(),
+        role: section.role ?? (legacyGivingTitle ? 'giving' : 'standard'),
         body: section.body ?? '',
         items: section.items ?? [],
         closing: section.closing ?? '',
+      });
+    }
+
+    if (sections.filter((section) => section.role === 'giving').length !== 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Exactly one About section must be assigned as the giving section',
       });
     }
 

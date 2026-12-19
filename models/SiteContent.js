@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const aboutSectionSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
+    role: { type: String, enum: ['standard', 'giving'], default: 'standard' },
     body: { type: String, trim: true, maxlength: 5000, default: '' },
     items: { type: [String], default: [] },
     closing: { type: String, trim: true, maxlength: 2000, default: '' },
